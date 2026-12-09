@@ -3,7 +3,7 @@
  * Plugin Name: Quillrush Newsletter Studio for Sendy
  * Plugin URI:  https://wordpress.org/plugins/quillrush-newsletter-studio-for-sendy/
  * Description: Connects WordPress to Sendy (via Amazon SES) to create and send newsletters from your content. Visual builder, scheduling, multi-list, and editorial newsletter formats.
- * Version:     1.8.4
+ * Version:     1.9.0
  * Author:      Gunjan Jaswal
  * Author URI:  https://gunjanjaswal.me
  * License:     GPL-2.0+
@@ -11,7 +11,7 @@
  * Text Domain: quillrush-newsletter-studio-for-sendy
  * Domain Path: /languages
  * Requires at least: 5.8
- * Tested up to: 7.1
+ * Tested up to: 7.2
  * Requires PHP: 7.4
  */
 
@@ -21,7 +21,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants.
-define('QRNSS_VERSION', '1.8.4');
+define('QRNSS_VERSION', '1.9.0');
 define('QRNSS_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('QRNSS_PLUGIN_URL', plugin_dir_url(__FILE__));
 
@@ -208,6 +208,38 @@ class QRNSS_Core
         add_action('load-edit.php', array($this, 'trash_failed_superseded_by_sent'));
         add_action('admin_init', array($this, 'handle_manual_send'));
         add_action('transition_post_status', array($this, 'auto_draft_on_publish'), 10, 3);
+        add_action('added_post_meta', array($this, 'track_featured_posts'), 10, 4);
+        add_action('updated_post_meta', array($this, 'track_featured_posts'), 10, 4);
+    }
+
+    /**
+     * When a campaign's status changes to "sent" (immediate send, scheduled
+     * send or retry), stamp each post it contained with the send time. The
+     * builder uses this to show an "In newsletter" badge in Add Posts.
+     *
+     * @param int    $meta_id    Meta ID.
+     * @param int    $object_id  Post ID the meta belongs to.
+     * @param string $meta_key   Meta key.
+     * @param mixed  $meta_value Meta value.
+     */
+    public function track_featured_posts($meta_id, $object_id, $meta_key, $meta_value)
+    {
+        if ('_qrnss_status' !== $meta_key || 'sent' !== $meta_value || 'qrnss_campaign' !== get_post_type($object_id)) {
+            return;
+        }
+
+        $post_ids = get_post_meta($object_id, '_qrnss_post_ids', true);
+        if (empty($post_ids) || !is_array($post_ids)) {
+            return;
+        }
+
+        $now = time();
+        foreach ($post_ids as $post_id) {
+            $post_id = absint($post_id);
+            if ($post_id) {
+                update_post_meta($post_id, '_qrnss_last_featured', $now);
+            }
+        }
     }
 
     /**
@@ -587,6 +619,11 @@ class QRNSS_Core
             'large_send_threshold' => (int) apply_filters('qrnss_large_send_threshold', 20000),
             // Amazon SES limits from the optional companion endpoint (null if it isn't installed).
             'ses_quota' => $ses_quota,
+            'i18n' => array(
+                /* translators: %s: date the post was last sent in a newsletter */
+                'featured_on'   => __('In newsletter: %s', 'quillrush-newsletter-studio-for-sendy'),
+                'hide_featured' => __('Hide already featured', 'quillrush-newsletter-studio-for-sendy'),
+            ),
             'settings' => array(
                 'footer_logo' => get_option('qrnss_footer_logo_url'),
                 'footer_copyright' => get_option('qrnss_footer_copyright', '© {year} ' . get_bloginfo('name')),

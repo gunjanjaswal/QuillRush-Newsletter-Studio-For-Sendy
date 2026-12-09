@@ -85,6 +85,31 @@ jQuery(document).ready(function ($) {
     let hasMorePosts = true;
     let isLoadingPosts = false;
 
+    // "Hide already featured" filter above the search results. Hidden items stay
+    // in the DOM; the container class hides them so later pages follow suit.
+    const i18n = qrnss_ajax.i18n || {};
+    $('#qrnss-post-results').before(
+        `<label style="display:block; margin-top:10px;"><input type="checkbox" id="qrnss-hide-featured"> ${escapeHtml(i18n.hide_featured || 'Hide already featured')}</label>`
+    );
+    $('#qrnss-hide-featured').on('change', function () {
+        $('#qrnss-post-results').toggleClass('qrnss-hide-featured', this.checked);
+        fillHiddenGap();
+    });
+
+    // With featured posts hidden the list may be too short to scroll, which
+    // would stop infinite scroll. Load the next page in that case.
+    function fillHiddenGap() {
+        if ($('#qrnss-hide-featured').is(':checked')) {
+            $('#qrnss-post-results').trigger('scroll');
+        }
+    }
+
+    function featuredBadgeHtml(post) {
+        if (!post.featured_on) return '';
+        const label = escapeHtml(i18n.featured_on || 'In newsletter: %s').replace('%s', () => escapeHtml(post.featured_on));
+        return `<span class="qrnss-featured-badge" style="display:inline-block; margin-left:6px; padding:1px 6px; border-radius:3px; background:#f0f6fc; color:#2271b1; font-size:11px; font-weight:normal; vertical-align:middle;">${label}</span>`;
+    }
+
     $('#qrnss-search').on('input', function () {
         const query = $(this).val();
         // Allow empty query to reset to recent posts, otherwise wait for 3 chars
@@ -194,7 +219,9 @@ jQuery(document).ready(function ($) {
             // Only the lists ticked in the builder. There is no hidden fallback list.
             list_id: $('input[name="qrnss_target_lists"]:checked').map(function () { return $(this).val(); }).get().join(','),
             send_type: $('input[name="qrnss_send_type"]:checked').val(),
-            schedule_date: $('#qrnss-schedule-datetime').val()
+            schedule_date: $('#qrnss-schedule-datetime').val(),
+            // Lets the server mark these posts as featured once the campaign is sent.
+            post_ids: selectedPosts.map(p => p.id)
         };
 
         campaignData.plain_text = $(campaignData.html_text).text();
@@ -301,10 +328,10 @@ jQuery(document).ready(function ($) {
                                 data-excerpt="${post.excerpt}"
                                 data-link="${post.link}">Add</button>`;
         return `
-            <div class="qrnss-post-item" style="display:flex; align-items:center; margin-bottom:10px; border-bottom:1px solid #eee; padding-bottom:10px;">
+            <div class="qrnss-post-item${post.featured_on ? ' qrnss-is-featured' : ''}" style="display:flex; align-items:center; margin-bottom:10px; border-bottom:1px solid #eee; padding-bottom:10px;">
                 <img src="${post.thumbnail}" alt="" style="width:50px; height:50px; object-fit:cover; margin-right:10px; border-radius:4px;">
                 <div style="flex-grow:1;">
-                    <strong>${post.title}</strong>
+                    <strong>${post.title}</strong>${featuredBadgeHtml(post)}
                     <div style="margin-top:5px;">${btnHtml}</div>
                 </div>
             </div>`;
@@ -337,10 +364,10 @@ jQuery(document).ready(function ($) {
                 }
 
                 html += `
-                    <div class="qrnss-post-item" style="display:flex; align-items:center; margin-bottom:10px; border-bottom:1px solid #eee; padding-bottom:10px;">
+                    <div class="qrnss-post-item${post.featured_on ? ' qrnss-is-featured' : ''}" style="display:flex; align-items:center; margin-bottom:10px; border-bottom:1px solid #eee; padding-bottom:10px;">
                         <img src="${post.thumbnail}" alt="" style="width:50px; height:50px; object-fit:cover; margin-right:10px; border-radius:4px;">
                         <div style="flex-grow:1;">
-                            <strong>${post.title}</strong>
+                            <strong>${post.title}</strong>${featuredBadgeHtml(post)}
                             <div style="margin-top:5px;">${btnHtml}</div>
                         </div>
                     </div>
@@ -700,6 +727,7 @@ jQuery(document).ready(function ($) {
             },
             complete: function () {
                 isLoadingPosts = false;
+                fillHiddenGap();
             }
         });
     }

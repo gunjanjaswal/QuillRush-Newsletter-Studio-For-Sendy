@@ -4,7 +4,7 @@ Tags: sendy, sendy-ses, amazon-ses, newsletter, email-marketing
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.8.4
+Stable tag: 1.9.0
 Donate link: https://ko-fi.com/gunjanjaswal
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -109,7 +109,7 @@ All requests go straight to **your own self-hosted Sendy installation** at the U
 
 = 🔒 Requirements =
 
-* WordPress 5.8 or higher (tested up to 7.0).
+* WordPress 5.8 or higher (tested up to 7.2).
 * PHP 7.4 or higher.
 * A reasonably recent self-hosted Sendy installation.
 * Amazon SES configured inside Sendy (out of scope for this plugin).
@@ -174,7 +174,7 @@ Yes. Every line of "The Insider Brief" (greeting, intro, hero label, grid headin
 
 = Does it work with WordPress 7.0 / PHP 7.4+? =
 
-Yes. Tested up to WordPress 7.0. PHP 7.4 minimum.
+Yes. Tested up to WordPress 7.2. PHP 7.4 minimum.
 
 = Where does the plugin send data? =
 
@@ -205,6 +205,11 @@ Upload the file at sendy-companion/ses-quota.php (included with the plugin) into
 5. Responsive email preview — 2-column desktop → single-column mobile.
 
 == Changelog ==
+
+= 1.9.0 =
+* New: posts that were in a sent newsletter now show an "In newsletter" badge with the date in the Add Posts search results, so you can see at a glance what your readers already got.
+* New: a "Hide already featured" checkbox above the search results hides those posts while you pick stories.
+* Tracking starts with campaigns sent after this update. Immediate sends, scheduled sends and retries all count. Drafts and failed sends don't.
 
 = 1.8.4 =
 * Fix: Send and Schedule now need at least one ticked list. If no lists loaded from Sendy (for example a wrong API key or Brand ID), the builder tells you to check Settings instead of sending anyway. Before, it quietly used an old saved list ID, and Sendy failed with "One or more list IDs are invalid" or "List or segment ID(s) not passed".
@@ -286,6 +291,9 @@ Upload the file at sendy-companion/ses-quota.php (included with the plugin) into
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.9.0 =
+Add Posts now marks posts that were already in a sent newsletter and can hide them. Only campaigns sent after updating are tracked.
 
 = 1.8.4 =
 Send and Schedule now require a ticked list, so a campaign can no longer fail in Sendy with a missing or invalid list ID.

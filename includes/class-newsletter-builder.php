@@ -286,12 +286,16 @@ class QRNSS_Newsletter_Builder
             $thumb_id  = get_post_thumbnail_id($post->ID);
             $thumb_url = $thumb_id ? wp_get_attachment_image_url($thumb_id, 'large') : '';
 
+            // Set when a newsletter containing this post is sent (see QRNSS_Core::track_featured_posts).
+            $last_featured = (int) get_post_meta($post->ID, '_qrnss_last_featured', true);
+
             $data[] = array(
                 'id'        => $post->ID,
                 'title'     => get_the_title($post->ID),
                 'thumbnail' => $thumb_url,
                 'excerpt'   => wp_trim_words($post->post_excerpt ? $post->post_excerpt : strip_shortcodes($post->post_content), 20),
                 'link'      => get_permalink($post->ID),
+                'featured_on' => $last_featured ? wp_date(get_option('date_format'), $last_featured) : '',
             );
         }
 
@@ -335,6 +339,7 @@ class QRNSS_Newsletter_Builder
             // while preserving the markup an HTML email actually needs (tables, inline styles,
             // images, anchors, headings, lists, etc.).
             'html_text'     => isset($raw['html_text'])     ? self::kses_email_html((string) $raw['html_text'])    : '',
+            'post_ids'      => isset($raw['post_ids'])      ? self::sanitize_post_ids($raw['post_ids'])           : array(),
         );
 
         // Validate required fields.
@@ -374,6 +379,9 @@ class QRNSS_Newsletter_Builder
         update_post_meta($post_id, '_qrnss_from_email', $campaign['from_email']);
         update_post_meta($post_id, '_qrnss_plain_text', $campaign['plain_text']);
         update_post_meta($post_id, '_qrnss_list_id',    $campaign['list_id']);
+        if (!empty($campaign['post_ids'])) {
+            update_post_meta($post_id, '_qrnss_post_ids', $campaign['post_ids']);
+        }
 
         // Remember which list IDs the user actually selected for this campaign,
         // so they can be pre-checked next time the builder is opened.
@@ -461,6 +469,24 @@ class QRNSS_Newsletter_Builder
                  wp_send_json_success(array('message' => 'Campaign saved as draft in Sendy!'));
             }
         }
+    }
+
+    /**
+     * Turn the submitted post IDs into a clean list of existing post IDs.
+     *
+     * @param mixed $ids Raw value from the request.
+     * @return int[] Unique IDs of existing posts, in the order given.
+     */
+    public static function sanitize_post_ids($ids)
+    {
+        $clean = array();
+        foreach ((array) $ids as $id) {
+            $id = is_scalar($id) ? absint($id) : 0;
+            if ($id &&!in_array($id, $clean, true) && 'post' === get_post_type($id)) {
+                $clean[] = $id;
+            }
+        }
+        return $clean;
     }
 
     /**

@@ -63,6 +63,11 @@
     margin-top: 10px;
 }
 
+/* "Hide already featured" filter in Add Posts. */
+.qrnss-hide-featured .qrnss-is-featured {
+    display: none !important;
+}
+
 /* Selected Posts List (New Styles) */
 #qrnss-selected-list .qrnss-selected-item {
     display: flex !important;
