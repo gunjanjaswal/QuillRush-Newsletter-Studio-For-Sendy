@@ -5,7 +5,7 @@
 ### Turn WordPress into a newsletter studio — built for Sendy + Amazon SES.
 
 [![Version](https://img.shields.io/badge/version-1.8.4-2563eb?style=for-the-badge)](https://wordpress.org/plugins/quillrush-newsletter-studio-for-sendy/)
-[![WordPress](https://img.shields.io/badge/WordPress-5.8%E2%80%937.1.4-21759b?style=for-the-badge&logo=wordpress&logoColor=white)](https://wordpress.org)
+[![WordPress](https://img.shields.io/badge/WordPress-5.8%E2%80%937.2-21759b?style=for-the-badge&logo=wordpress&logoColor=white)](https://wordpress.org)
 [![PHP](https://img.shields.io/badge/PHP-7.4%2B-777bb4?style=for-the-badge&logo=php&logoColor=white)](https://www.php.net)
 [![Sendy](https://img.shields.io/badge/Sendy-Compatible-22c55e?style=for-the-badge)](https://sendy.co)
 [![Amazon SES](https://img.shields.io/badge/Amazon%20SES-Required-ff9900?style=for-the-badge&logo=amazonaws&logoColor=white)](https://aws.amazon.com/ses/)
