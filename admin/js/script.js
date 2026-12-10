@@ -323,13 +323,13 @@ jQuery(document).ready(function ($) {
             ? `<button class="button button-link-delete qrnss-remove-post-from-search" data-id="${post.id}">Remove</button>`
             : `<button class="button button-small qrnss-add-post"
                                 data-id="${post.id}"
-                                data-title="${post.title}"
-                                data-thumbnail="${post.thumbnail}"
-                                data-excerpt="${post.excerpt}"
-                                data-link="${post.link}">Add</button>`;
+                                data-title="${escapeHtml(post.title)}"
+                                data-thumbnail="${escapeHtml(post.thumbnail)}"
+                                data-excerpt="${escapeHtml(post.excerpt)}"
+                                data-link="${escapeHtml(post.link)}">Add</button>`;
         return `
             <div class="qrnss-post-item${post.featured_on ? ' qrnss-is-featured' : ''}" style="display:flex; align-items:center; margin-bottom:10px; border-bottom:1px solid #eee; padding-bottom:10px;">
-                <img src="${post.thumbnail}" alt="" style="width:50px; height:50px; object-fit:cover; margin-right:10px; border-radius:4px;">
+                <img src="${escapeHtml(post.thumbnail)}" alt="" style="width:50px; height:50px; object-fit:cover; margin-right:10px; border-radius:4px;">
                 <div style="flex-grow:1;">
                     <strong>${post.title}</strong>${featuredBadgeHtml(post)}
                     <div style="margin-top:5px;">${btnHtml}</div>
@@ -357,15 +357,15 @@ jQuery(document).ready(function ($) {
                 } else {
                     btnHtml = `<button class="button button-small qrnss-add-post"
                                 data-id="${post.id}"
-                                data-title="${post.title}"
-                                data-thumbnail="${post.thumbnail}"
-                                data-excerpt="${post.excerpt}"
-                                data-link="${post.link}">Add</button>`;
+                                data-title="${escapeHtml(post.title)}"
+                                data-thumbnail="${escapeHtml(post.thumbnail)}"
+                                data-excerpt="${escapeHtml(post.excerpt)}"
+                                data-link="${escapeHtml(post.link)}">Add</button>`;
                 }
 
                 html += `
                     <div class="qrnss-post-item${post.featured_on ? ' qrnss-is-featured' : ''}" style="display:flex; align-items:center; margin-bottom:10px; border-bottom:1px solid #eee; padding-bottom:10px;">
-                        <img src="${post.thumbnail}" alt="" style="width:50px; height:50px; object-fit:cover; margin-right:10px; border-radius:4px;">
+                        <img src="${escapeHtml(post.thumbnail)}" alt="" style="width:50px; height:50px; object-fit:cover; margin-right:10px; border-radius:4px;">
                         <div style="flex-grow:1;">
                             <strong>${post.title}</strong>${featuredBadgeHtml(post)}
                             <div style="margin-top:5px;">${btnHtml}</div>

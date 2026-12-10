@@ -4,7 +4,7 @@ Tags: sendy, sendy-ses, amazon-ses, newsletter, email-marketing
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.9.0
+Stable tag: 1.9.1
 Donate link: https://ko-fi.com/gunjanjaswal
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -206,6 +206,11 @@ Upload the file at sendy-companion/ses-quota.php (included with the plugin) into
 
 == Changelog ==
 
+= 1.9.1 =
+* Security: post titles and excerpts are now escaped in the Add Posts search results on the Create Newsletter screen.
+* Security: the Campaigns list and campaign edit screens are now limited to administrators, the same as the rest of the plugin.
+* Fix: the Sendy API key is no longer printed into the settings page. Leave the field blank to keep your saved key, or type a new one to replace it.
+
 = 1.9.0 =
 * New: posts that were in a sent newsletter now show an "In newsletter" badge with the date in the Add Posts search results, so you can see at a glance what your readers already got.
 * New: a "Hide already featured" checkbox above the search results hides those posts while you pick stories.
@@ -291,6 +296,9 @@ Upload the file at sendy-companion/ses-quota.php (included with the plugin) into
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.9.1 =
+Security fix release. Please update.
 
 = 1.9.0 =
 Add Posts now marks posts that were already in a sent newsletter and can hide them. Only campaigns sent after updating are tracked.

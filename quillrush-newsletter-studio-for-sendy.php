@@ -3,7 +3,7 @@
  * Plugin Name: Quillrush Newsletter Studio for Sendy
  * Plugin URI:  https://wordpress.org/plugins/quillrush-newsletter-studio-for-sendy/
  * Description: Connects WordPress to Sendy (via Amazon SES) to create and send newsletters from your content. Visual builder, scheduling, multi-list, and editorial newsletter formats.
- * Version:     1.9.0
+ * Version:     1.9.1
  * Author:      Gunjan Jaswal
  * Author URI:  https://gunjanjaswal.me
  * License:     GPL-2.0+
@@ -21,7 +21,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants.
-define('QRNSS_VERSION', '1.9.0');
+define('QRNSS_VERSION', '1.9.1');
 define('QRNSS_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('QRNSS_PLUGIN_URL', plugin_dir_url(__FILE__));
 
@@ -327,6 +327,17 @@ class QRNSS_Core
                 'capability_type' => 'post',
                 'capabilities' => array(
                     'create_posts' => false, // Only created via code
+                    // Campaigns are newsletter sends, so only admins may view, edit or delete them.
+                    'edit_posts'             => 'manage_options',
+                    'edit_others_posts'      => 'manage_options',
+                    'edit_published_posts'   => 'manage_options',
+                    'edit_private_posts'     => 'manage_options',
+                    'publish_posts'          => 'manage_options',
+                    'read_private_posts'     => 'manage_options',
+                    'delete_posts'           => 'manage_options',
+                    'delete_others_posts'    => 'manage_options',
+                    'delete_published_posts' => 'manage_options',
+                    'delete_private_posts'   => 'manage_options',
                 ),
                 'map_meta_cap' => true,
             )

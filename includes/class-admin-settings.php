@@ -250,6 +250,13 @@ class QRNSS_Admin_Settings
         if (isset($input['api_key'])) {
             $new_input['api_key'] = sanitize_text_field($input['api_key']);
         }
+        // The saved key is never printed into the form, so a blank field keeps it.
+        if (empty($new_input['api_key'])) {
+            $saved = get_option('qrnss_settings');
+            if (!empty($saved['api_key'])) {
+                $new_input['api_key'] = $saved['api_key'];
+            }
+        }
         if (isset($input['brand_id'])) {
             $new_input['brand_id'] = sanitize_text_field($input['brand_id']);
         }
@@ -286,9 +293,15 @@ if (isset($input['trigger_cron'])) {
         $value = isset($options[$field]) ? $options[$field] : '';
         $type = isset($args['type']) ? $args['type'] : 'text';
         $desc = isset($args['desc']) ? $args['desc'] : '';
+        $placeholder = '';
+        // Keep the API key out of the page source. Leaving the field blank keeps the saved key.
+        if ('api_key' === $field) {
+            $placeholder = '' !== $value ? __('Saved. Leave blank to keep the current key.', 'quillrush-newsletter-studio-for-sendy') : '';
+            $value = '';
+        }
         ?>
         <input type="<?php echo esc_attr($type); ?>" name="qrnss_settings[<?php echo esc_attr($field); ?>]"
-            value="<?php echo esc_attr($value); ?>" class="regular-text">
+            value="<?php echo esc_attr($value); ?>" class="regular-text"<?php if ('api_key' === $field) : ?> placeholder="<?php echo esc_attr($placeholder); ?>" autocomplete="new-password"<?php endif; ?>>
         <?php if ($desc): ?>
             <p class="description">
                 <?php echo wp_kses_post($desc); ?>
