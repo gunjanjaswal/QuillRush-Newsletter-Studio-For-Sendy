@@ -4,7 +4,7 @@
 
 ### Turn WordPress into a newsletter studio for Sendy + Amazon SES.
 
-[![Version](https://img.shields.io/badge/version-1.9.1-2563eb?style=for-the-badge)](https://wordpress.org/plugins/quillrush-newsletter-studio-for-sendy/)
+[![Version](https://img.shields.io/badge/version-1.9.2-2563eb?style=for-the-badge)](https://wordpress.org/plugins/quillrush-newsletter-studio-for-sendy/)
 [![WordPress](https://img.shields.io/badge/WordPress-5.8%E2%80%937.2-21759b?style=for-the-badge&logo=wordpress&logoColor=white)](https://wordpress.org)
 [![PHP](https://img.shields.io/badge/PHP-7.4%2B-777bb4?style=for-the-badge&logo=php&logoColor=white)](https://www.php.net)
 [![Sendy](https://img.shields.io/badge/Sendy-Compatible-22c55e?style=for-the-badge)](https://sendy.co)
@@ -431,6 +431,9 @@ Upload `sendy-companion/ses-quota.php` (included with the plugin) into your Send
 ---
 
 ## 📝 Changelog
+
+### 1.9.2
+- Moved the "Tested up to" value out of the main plugin file. It now lives only in readme.txt, as WordPress.org requires. No feature changes.
 
 ### 1.9.1
 - Security: post titles and excerpts are now escaped in the Add Posts search results on the Create Newsletter screen.

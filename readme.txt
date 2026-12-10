@@ -4,7 +4,7 @@ Tags: sendy, sendy-ses, amazon-ses, newsletter, email-marketing
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.9.1
+Stable tag: 1.9.2
 Donate link: https://ko-fi.com/gunjanjaswal
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -206,6 +206,9 @@ Upload the file at sendy-companion/ses-quota.php (included with the plugin) into
 
 == Changelog ==
 
+= 1.9.2 =
+* Moved the "Tested up to" value out of the main plugin file. It now lives only in readme.txt, as WordPress.org requires. No feature changes.
+
 = 1.9.1 =
 * Security: post titles and excerpts are now escaped in the Add Posts search results on the Create Newsletter screen.
 * Security: the Campaigns list and campaign edit screens are now limited to administrators, the same as the rest of the plugin.
@@ -296,6 +299,9 @@ Upload the file at sendy-companion/ses-quota.php (included with the plugin) into
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.9.2 =
+Housekeeping release with no feature changes.
 
 = 1.9.1 =
 Security fix release. Please update.
