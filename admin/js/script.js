@@ -224,7 +224,7 @@ jQuery(document).ready(function ($) {
             post_ids: selectedPosts.map(p => p.id)
         };
 
-        campaignData.plain_text = $(campaignData.html_text).text();
+        campaignData.plain_text = $('<div>').html(campaignData.html_text).find('style, title').remove().end().text();
 
         // Basic validation for schedule
         if (campaignData.send_type === 'schedule' && !campaignData.schedule_date) {
@@ -395,6 +395,7 @@ jQuery(document).ready(function ($) {
         const settings = qrnss_ajax.settings || {};
 
         // 1. Template Wrapper & Styles
+        // Gmail drops the <style> block, so the width limit has to be inline on .container too.
         html += `
         <!DOCTYPE html>
         <html lang="en">
@@ -420,7 +421,8 @@ jQuery(document).ready(function ($) {
             </style>
         </head>
         <body style="margin: 0; padding: 0; background-color: #f1f5f9;">
-        <div class="container">
+        <div style="background-color: #f1f5f9; padding: 20px 0; font-family: 'Poppins', Arial, sans-serif;">
+        <div class="container" style="width: 100%; max-width: 680px; margin: 0 auto; background-color: #ffffff; border-radius: 18px; overflow: hidden;">
         `;
 
         // 2. Banner (Integrated into Hero)
@@ -443,7 +445,7 @@ jQuery(document).ready(function ($) {
                     ${(currentBanner || heroPost.thumbnail) ? `<a href="${heroPost.link}" style="text-decoration:none;"><img src="${currentBanner || heroPost.thumbnail}" style="width: 100%; height: auto; display: block; border-top-left-radius: 12px; border-top-right-radius: 12px;" /></a>` : ''}
                     <div style="padding: 22px;">
                         <h2 style="margin-top: 0; margin-bottom: ${settings.show_article_excerpt == '1' ? '12px' : '20px'}; color: #0f172a; text-align: center;">${heroPost.title}</h2>
-                        ${settings.show_article_excerpt == '1' && heroPost.excerpt ? `<p style="color: #475569; font-size: 15px; line-height: 1.6; text-align: center; margin-top: 0; margin-bottom: 22px;">${heroPost.excerpt}...</p>` : ''}
+                        ${settings.show_article_excerpt == '1' && heroPost.excerpt ? `<p style="color: #475569; font-size: 15px; line-height: 1.6; text-align: center; margin-top: 0; margin-bottom: 22px;">${heroPost.excerpt}</p>` : ''}
 
                         <table border="0" cellpadding="0" cellspacing="0" style="margin: auto;">
                             <tr>
@@ -547,6 +549,7 @@ jQuery(document).ready(function ($) {
             </div>
         </div>
         </div>
+        </div>
         </body>
         </html>`;
 
@@ -591,7 +594,7 @@ jQuery(document).ready(function ($) {
                 ${heroLabel}
                 ${heroImage}
                 <h2 style="margin:0 0 10px; color:#0f172a; font-size:20px; text-align:center;"><a href="${heroPost.link}" style="color:#0f172a; text-decoration:none;">${heroPost.title}</a></h2>
-                ${heroPost.excerpt ? `<p style="margin:0 0 16px; color:#475569; font-size:14px; text-align:center;">${heroPost.excerpt}...</p>` : ''}
+                ${heroPost.excerpt ? `<p style="margin:0 0 16px; color:#475569; font-size:14px; text-align:center;">${heroPost.excerpt}</p>` : ''}
                 <table border="0" cellpadding="0" cellspacing="0" style="margin:auto;">
                     <tr><td style="background:#0f172a; border-radius:8px; padding:10px 22px; text-align:center;">
                         <a href="${heroPost.link}" style="color:#ffffff !important; font-size:13px; text-decoration:none; display:block; font-weight:600;">Read More</a>
@@ -666,7 +669,7 @@ jQuery(document).ready(function ($) {
                     <tr>
                         <td style="padding:12px; text-align:center; vertical-align: top;" valign="top">
                             <h3 style="font-size:15px; margin:0 0 ${settings.show_article_excerpt == '1' ? '6px' : '10px'}; color:#0f172a; line-height: 1.3; min-height: 40px;"><a href="${post.link}" style="color:#0f172a; text-decoration:none;">${post.title}</a></h3>
-                            ${settings.show_article_excerpt == '1' && post.excerpt ? `<p style="font-size:12px; color:#475569; line-height:1.4; margin:0 0 10px;">${post.excerpt}...</p>` : ''}
+                            ${settings.show_article_excerpt == '1' && post.excerpt ? `<p style="font-size:12px; color:#475569; line-height:1.4; margin:0 0 10px;">${post.excerpt}</p>` : ''}
 
                             <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="margin:auto;">
                                 <tbody>

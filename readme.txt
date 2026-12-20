@@ -4,7 +4,7 @@ Tags: sendy, sendy-ses, amazon-ses, newsletter, email-marketing
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.10.0
+Stable tag: 1.10.1
 Donate link: https://ko-fi.com/gunjanjaswal
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -220,6 +220,11 @@ Upload the file at sendy-companion/ses-quota.php (included with the plugin) into
 
 == Changelog ==
 
+= 1.10.1 =
+* Fix: newsletters no longer stretch across the whole window in Gmail on a computer. Both formats are now centred and at most 680px wide.
+* Fix: shortened excerpts ended with extra dots ("…..."). Now they end with one "…".
+* Fix: the plain-text version no longer starts with the template's styling code.
+
 = 1.10.0 =
 * New: a Company Details box under Settings, Footer & Social Settings. Your company name, postal address and contact show above the unsubscribe link in both formats. Blank by default.
 * Fix: the plain-text version of a newsletter now has a working unsubscribe link. Before, it only had the word "Unsubscribe". Campaigns you already scheduled are covered too.
@@ -319,6 +324,9 @@ Upload the file at sendy-companion/ses-quota.php (included with the plugin) into
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.10.1 =
+Fixes newsletters stretching across the whole window in Gmail on a computer.
 
 = 1.10.0 =
 Adds a working unsubscribe link to plain-text emails and auto-drafts, and an optional Company Details box for the footer.

@@ -4,7 +4,7 @@
 
 ### Turn WordPress into a newsletter studio for Sendy + Amazon SES.
 
-[![Version](https://img.shields.io/badge/version-1.10.0-2563eb?style=for-the-badge)](https://wordpress.org/plugins/quillrush-newsletter-studio-for-sendy/)
+[![Version](https://img.shields.io/badge/version-1.10.1-2563eb?style=for-the-badge)](https://wordpress.org/plugins/quillrush-newsletter-studio-for-sendy/)
 [![WordPress](https://img.shields.io/badge/WordPress-5.8%E2%80%937.2-21759b?style=for-the-badge&logo=wordpress&logoColor=white)](https://wordpress.org)
 [![PHP](https://img.shields.io/badge/PHP-7.4%2B-777bb4?style=for-the-badge&logo=php&logoColor=white)](https://www.php.net)
 [![Sendy](https://img.shields.io/badge/Sendy-Compatible-22c55e?style=for-the-badge)](https://sendy.co)
@@ -446,6 +446,11 @@ Upload `sendy-companion/ses-quota.php` (included with the plugin) into your Send
 ---
 
 ## 📝 Changelog
+
+### 1.10.1
+- **Fix:** newsletters no longer stretch across the whole window in Gmail on a computer. Both formats are now centred and at most 680px wide.
+- **Fix:** shortened excerpts ended with extra dots ("…..."). Now they end with one "…".
+- **Fix:** the plain-text version no longer starts with the template's styling code.
 
 ### 1.10.0
 - **New:** a Company Details box under Settings, Footer & Social Settings. Your company name, postal address and contact show above the unsubscribe link in both formats. Blank by default.
