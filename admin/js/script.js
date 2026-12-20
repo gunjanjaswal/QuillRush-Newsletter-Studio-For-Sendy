@@ -526,7 +526,7 @@ jQuery(document).ready(function ($) {
         }
 
         const footerLogo = settings.footer_logo || '';
-        const copyright = (settings.footer_copyright || 'TheYouthTalks').replace(/{year}/g, new Date().getFullYear());
+        const copyright = (settings.footer_copyright || '').replace(/{year}/g, new Date().getFullYear());
 
         html += `
         <div style="background-color: #0f172a; padding: 32px 20px 40px; text-align: center; color: #cbd5e1; border-top: 1px solid #1e293b;">
@@ -540,6 +540,7 @@ jQuery(document).ready(function ($) {
             <div>
                 <p style="margin: 0 0 10px; font-size: 14px; color: #94a3b8;">${copyright}</p>
                 <p style="margin: 0; font-size: 12px; color: #64748b;">You're receiving this email because you are subscribed.</p>
+                ${settings.footer_company_details ? `<p style="margin: 12px 0 0; font-size: 12px; line-height: 1.6; color: #94a3b8;">${settings.footer_company_details}</p>` : ''}
                 <div style="margin-top: 15px;">
                     <a href="[unsubscribe]" style="color: #ffffff !important; text-decoration: underline; font-size: 13px;">Unsubscribe</a>
                 </div>

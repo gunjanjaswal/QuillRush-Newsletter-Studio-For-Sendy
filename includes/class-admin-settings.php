@@ -162,10 +162,12 @@ class QRNSS_Admin_Settings
         register_setting('qrnss_settings_group', 'qrnss_social_twitter', 'esc_url_raw');
         register_setting('qrnss_settings_group', 'qrnss_social_youtube', 'esc_url_raw');
         register_setting('qrnss_settings_group', 'qrnss_footer_custom_text', 'wp_kses_post'); // Allow HTML
+        register_setting('qrnss_settings_group', 'qrnss_footer_company_details', 'wp_kses_post'); // Allow HTML
 
         add_settings_field('qrnss_footer_logo_url', __('Footer Logo URL', 'quillrush-newsletter-studio-for-sendy'), array($this, 'render_footer_field'), 'quillrush_newsletter', 'qrnss_footer_section', array('field' => 'qrnss_footer_logo_url'));
         add_settings_field('qrnss_footer_copyright', __('Copyright Text', 'quillrush-newsletter-studio-for-sendy'), array($this, 'render_footer_field'), 'quillrush_newsletter', 'qrnss_footer_section', array('field' => 'qrnss_footer_copyright'));
         add_settings_field('qrnss_footer_custom_text', __('Custom Footer Text', 'quillrush-newsletter-studio-for-sendy'), array($this, 'render_textarea_footer_field'), 'quillrush_newsletter', 'qrnss_footer_section', array('field' => 'qrnss_footer_custom_text', 'desc' => __('Add custom text before the subscription message. HTML allowed (e.g. &lt;br&gt;, &lt;a href="..."&gt;Link&lt;/a&gt;). Newlines are automatically converted to line breaks.', 'quillrush-newsletter-studio-for-sendy')));
+        add_settings_field('qrnss_footer_company_details', __('Company Details', 'quillrush-newsletter-studio-for-sendy'), array($this, 'render_textarea_footer_field'), 'quillrush_newsletter', 'qrnss_footer_section', array('field' => 'qrnss_footer_company_details', 'desc' => __('Your company name, postal address and contact, shown above the unsubscribe link in every format. Many countries require these in marketing emails. HTML allowed. Leave blank to show nothing.', 'quillrush-newsletter-studio-for-sendy')));
         add_settings_field('qrnss_more_articles_link', __('"Read More Articles" Link', 'quillrush-newsletter-studio-for-sendy'), array($this, 'render_footer_field'), 'quillrush_newsletter', 'qrnss_footer_section', array('field' => 'qrnss_more_articles_link'));
         
         add_settings_field('qrnss_social_instagram', __('Instagram URL', 'quillrush-newsletter-studio-for-sendy'), array($this, 'render_footer_field'), 'quillrush_newsletter', 'qrnss_footer_section', array('field' => 'qrnss_social_instagram'));

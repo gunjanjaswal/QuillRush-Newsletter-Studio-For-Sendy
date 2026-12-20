@@ -4,7 +4,7 @@
 
 ### Turn WordPress into a newsletter studio for Sendy + Amazon SES.
 
-[![Version](https://img.shields.io/badge/version-1.9.2-2563eb?style=for-the-badge)](https://wordpress.org/plugins/quillrush-newsletter-studio-for-sendy/)
+[![Version](https://img.shields.io/badge/version-1.10.0-2563eb?style=for-the-badge)](https://wordpress.org/plugins/quillrush-newsletter-studio-for-sendy/)
 [![WordPress](https://img.shields.io/badge/WordPress-5.8%E2%80%937.2-21759b?style=for-the-badge&logo=wordpress&logoColor=white)](https://wordpress.org)
 [![PHP](https://img.shields.io/badge/PHP-7.4%2B-777bb4?style=for-the-badge&logo=php&logoColor=white)](https://www.php.net)
 [![Sendy](https://img.shields.io/badge/Sendy-Compatible-22c55e?style=for-the-badge)](https://sendy.co)
@@ -98,6 +98,14 @@ No HTML coding. No external SaaS. No paid tier.
 <td><b>Custom footer block</b>: extra text/HTML above the footer, displayed in a highlighted box. Supports anchor tags + auto <code>nl2br</code>.</td>
 </tr>
 <tr>
+<td>🚪</td>
+<td><b>Unsubscribe link in every email</b>: in the designed version and the plain-text version, including auto-drafts.</td>
+</tr>
+<tr>
+<td>🏢</td>
+<td><b>Company details</b>: optional company name, postal address and contact in the footer of both formats.</td>
+</tr>
+<tr>
 <td>🌐</td>
 <td><b>Social footer icons</b>: Instagram, LinkedIn, X (Twitter), YouTube.</td>
 </tr>
@@ -145,7 +153,7 @@ Open **Quillrush Newsletter → Settings**. Three settings sections:
 | **Default From Email** | email | Pre-filled into every new campaign |
 | **Auto-Trigger Cron** | checkbox | After sending, hit `<sendy-url>/scheduled.php?i=BRAND_ID` so queued campaigns process without a system cron |
 | **Show Article Excerpt** | checkbox | Insert a 20-word excerpt between the post title and the "Read More" button |
-| **Auto-draft on publish** | checkbox | When you publish a post, create a draft Sendy campaign from it (post title as subject, post content as body). Nothing is sent |
+| **Auto-draft on publish** | checkbox | When you publish a post, create a draft Sendy campaign from it (post title as subject, post content as body, unsubscribe link at the end). Nothing is sent |
 | **Auto-draft list ID** | text | Sendy list ID for auto-drafted campaigns. Leave blank to use your default list |
 
 ### 🎨 Footer & Social Settings
@@ -155,6 +163,7 @@ Open **Quillrush Newsletter → Settings**. Three settings sections:
 | **Footer Logo URL** | URL | Logo shown in the dark footer band |
 | **Copyright Text** | text | Footer copyright line. `{year}` is replaced with the current year |
 | **Custom Footer Text** | textarea (HTML) | Shown in a highlighted box above the footer in **The Roundup**. Newlines → `<br>` automatically |
+| **Company Details** | textarea (HTML) | Company name, postal address and contact, shown above the unsubscribe link in both formats. Leave blank to show nothing |
 | **"Read More Articles" Link** | URL | Optional link below the post grid |
 | **Instagram URL** | URL | Social icon in footer |
 | **LinkedIn URL** | URL | Social icon in footer |
@@ -388,6 +397,12 @@ Yes. Every line of "The Insider Brief" (greeting, intro, hero label, grid headin
 </details>
 
 <details>
+<summary><b>Does every newsletter have an unsubscribe link?</b></summary>
+
+Yes. Both formats have one in the footer, and the plain-text version has one too. Auto-drafts get one at the end. If you edit a draft inside Sendy, keep the `[unsubscribe]` tag: Sendy turns it into each subscriber's own link. To add your company name and postal address, fill in **Settings → Footer & Social Settings → Company Details**.
+</details>
+
+<details>
 <summary><b>Does it work with WordPress 7.2 / PHP 7.4+?</b></summary>
 
 Yes. Tested up to WordPress 7.2. WordPress 5.8 and PHP 7.4 minimum.
@@ -431,6 +446,12 @@ Upload `sendy-companion/ses-quota.php` (included with the plugin) into your Send
 ---
 
 ## 📝 Changelog
+
+### 1.10.0
+- **New:** a Company Details box under Settings, Footer & Social Settings. Your company name, postal address and contact show above the unsubscribe link in both formats. Blank by default.
+- **Fix:** the plain-text version of a newsletter now has a working unsubscribe link. Before, it only had the word "Unsubscribe". Campaigns you already scheduled are covered too.
+- **Fix:** auto-drafts made when you publish a post now end with an unsubscribe link, plus your company details if you filled them in.
+- **Fix:** if Copyright Text is blank, the footer shows the year and your site name. Before, it showed another site's name.
 
 ### 1.9.2
 - Moved the "Tested up to" value out of the main plugin file. It now lives only in readme.txt, as WordPress.org requires. No feature changes.

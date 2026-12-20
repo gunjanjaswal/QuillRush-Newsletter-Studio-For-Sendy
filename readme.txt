@@ -4,7 +4,7 @@ Tags: sendy, sendy-ses, amazon-ses, newsletter, email-marketing
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.9.2
+Stable tag: 1.10.0
 Donate link: https://ko-fi.com/gunjanjaswal
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -32,6 +32,12 @@ Newsletter studio for the Sendy + Amazon SES stack. Visual builder, two formats,
 * 🛠️ **Retry on failure** — failed sends show the exact Sendy error + a one-click Retry Send button.
 * ⚙️ **Optional cron trigger** — after each send, optionally hit `scheduled.php?i=BRAND_ID` on your Sendy host so queued campaigns process without a server cron.
 * ✍️ **Custom footer block** — extra text/HTML above the footer in a highlighted box. Supports anchor tags + auto `nl2br`.
+* 🚪 **Unsubscribe link in every email** — in the designed version and the plain-text version, including auto-drafts.
+* 🏢 **Company details** — optional company name, postal address and contact in the footer of both formats.
+* 🏷️ **"In newsletter" badges** — posts that already went out show a badge with the date; tick "Hide already featured" to leave them out.
+* 📊 **Amazon SES limits panel** — daily quota, sent, remaining and send rate. Needs the small companion file (see the FAQ).
+* ✋ **Large-send confirmation** — asks before a send to 20,000+ subscribers, or to more than your remaining SES quota.
+* 📝 **Auto-draft on publish** — optionally create a draft Sendy campaign each time you publish a post. Never sent automatically.
 * 🌐 **Social footer icons** — Instagram, LinkedIn, X (Twitter), YouTube.
 * 🗃️ **Campaign history** — every campaign stored as a `qrnss_campaign` custom-post-type entry with Status / Scheduled For / Error columns.
 * 🔒 **WordPress-native security** — nonces on every action, `manage_options` capability checks, `wp_safe_redirect()` for all redirects.
@@ -42,7 +48,7 @@ Newsletter studio for the Sendy + Amazon SES stack. Visual builder, two formats,
 
 ✉️ **The Insider Brief** — personal greeting, lead paragraph, centered hero with featured image, "What Else We're Seeing" 2-column grid, "Why this matters" callout, "For Media & Collaborations" CTA block, and a centered About Us block. Built for media pitches & partner updates. All copy editable from *Settings → The Insider Brief — Template Texts*.
 
-Pick the format per-campaign on the Create Newsletter page (Design Settings → Newsletter Format). Header and dark footer (logo, social, copyright, unsubscribe) are shared across both formats.
+Pick the format per-campaign on the Create Newsletter page (Design Settings → Newsletter Format). Header and dark footer (logo, social, copyright, company details, unsubscribe) are shared across both formats.
 
 = 📋 Full settings reference =
 
@@ -55,12 +61,15 @@ Pick the format per-campaign on the Create Newsletter page (Design Settings → 
 * **Default From Email** — pre-filled into every new campaign.
 * **Auto-Trigger Cron** — checkbox. After sending, hit `<sendy-url>/scheduled.php?i=BRAND_ID` so queued campaigns process without a system cron.
 * **Show Article Excerpt** — checkbox. Insert a 20-word excerpt between the post title and the "Read More" button.
+* **Auto-draft on publish** — checkbox. When you publish a post, create a draft Sendy campaign from it. Nothing is sent.
+* **Auto-draft list ID** — Sendy list ID for auto-drafts. Leave blank to use your default list.
 
 🎨 **Footer & Social Settings**
 
 * **Footer Logo URL** — logo shown in the dark footer band.
 * **Copyright Text** — footer copyright line. `{year}` is replaced with the current year.
 * **Custom Footer Text** — textarea, HTML allowed. Shown in a highlighted box above the footer in *The Roundup*. Newlines → `<br>` automatically.
+* **Company Details** — textarea, HTML allowed. Company name, postal address and contact, shown above the unsubscribe link in both formats. Leave blank to show nothing.
 * **"Read More Articles" Link** — optional link below the post grid.
 * **Instagram URL** / **LinkedIn URL** / **X (Twitter) URL** / **YouTube URL** — social icons in footer.
 
@@ -76,17 +85,17 @@ Pick the format per-campaign on the Create Newsletter page (Design Settings → 
 
 = 📅 Send modes =
 
-* 💾 **Save as Draft in Sendy** — POSTs to `create-campaign.php` with `send_campaign=0`. Campaign appears in your Sendy dashboard as a draft. WP logs status: `draft`.
-* 🚀 **Send Immediately** — POSTs to `create-campaign.php` with `send_campaign=1`. Sendy queues + dispatches via SES. WP logs status: `sent`. If *Auto-Trigger Cron* is on, also hits `scheduled.php?i=BRAND_ID`.
+* 💾 **Save as Draft in Sendy** — POSTs to `api/campaigns/create.php` with `send_campaign=0`. Campaign appears in your Sendy dashboard as a draft. WP logs status: `draft`.
+* 🚀 **Send Immediately** — POSTs to `api/campaigns/create.php` with `send_campaign=1`. Sendy queues + dispatches via SES. WP logs status: `sent`. If *Auto-Trigger Cron* is on, also hits `scheduled.php?i=BRAND_ID`.
 * ⏰ **Schedule** — stored as a `qrnss_campaign` post with status `scheduled`. WordPress registers a one-off `wp_schedule_single_event` for the chosen datetime. When the event fires, the plugin sends via Sendy. Datetime picker is timezone-aware and uses your WP timezone setting.
 
 = 🛟 Failure handling =
 
 Failed sends never silently disappear:
 
-* ❌ Red admin notice at the top of the Campaigns screen.
-* 📋 Exact Sendy error in the **Error** column.
-* 🔁 One-click **Retry Send** button (CSRF-nonced).
+* 📋 Exact Sendy error in the campaign's **Error** column, with status *Failed*.
+* 🔁 One-click **Retry Send** button in the same row (CSRF-nonced).
+* 🧹 Once a campaign is sent, earlier failed attempts with the same title are moved to the trash.
 * ♻️ Auto-recovery — overdue scheduled campaigns automatically send on next admin page-load.
 
 = 🗄️ Campaign history (CPT) =
@@ -104,8 +113,9 @@ All requests go straight to **your own self-hosted Sendy installation** at the U
 
 * `api/lists/get-lists.php` — fetch lists for the Create Newsletter screen (cached 10 min). Sends: `api_key`, `brand_id`.
 * `api/subscribers/active-subscriber-count.php` — per-list subscriber counts. Sends: `api_key`, `list_id`.
-* `api/campaigns/create.php` — Save as Draft, Send Immediately, scheduled fire. Sends: `api_key`, `from_name`, `from_email`, `reply_to`, `title`, `subject`, `html_text`, `plain_text`, `list_ids`, `brand_id`, `send_campaign`.
+* `api/campaigns/create.php` — Save as Draft, Send Immediately, scheduled fire, auto-draft on publish. Sends: `api_key`, `from_name`, `from_email`, `reply_to`, `title`, `subject`, `html_text`, `plain_text`, `list_ids`, `brand_id`, `send_campaign`.
 * `scheduled.php` (your Sendy host) — only when *Auto-Trigger Cron* is ticked. Sends: `i=BRAND_ID` query param.
+* `api/ses-quota.php` (optional companion file) — Create Newsletter screen, only if you installed it. Sends: `api_key`.
 
 = 🔒 Requirements =
 
@@ -172,9 +182,13 @@ Open **Quillrush Newsletter → Campaigns** in the admin sidebar. Failed campaig
 
 Yes. Every line of "The Insider Brief" (greeting, intro, hero label, grid heading, "Why this matters", collaboration block, About Us) lives under **Settings → The Insider Brief — Template Texts**. HTML allowed where appropriate.
 
-= Does it work with WordPress 7.0 / PHP 7.4+? =
+= Does it work with WordPress 7.2 / PHP 7.4+? =
 
 Yes. Tested up to WordPress 7.2. PHP 7.4 minimum.
+
+= Does every newsletter have an unsubscribe link? =
+
+Yes. Both formats have one in the footer, and the plain-text version has one too. Auto-drafts get one at the end. If you edit a draft inside Sendy, keep the `[unsubscribe]` tag: Sendy turns it into each subscriber's own link. To add your company name and postal address, fill in **Settings → Footer & Social Settings → Company Details**.
 
 = Where does the plugin send data? =
 
@@ -205,6 +219,12 @@ Upload the file at sendy-companion/ses-quota.php (included with the plugin) into
 5. Responsive email preview — 2-column desktop → single-column mobile.
 
 == Changelog ==
+
+= 1.10.0 =
+* New: a Company Details box under Settings, Footer & Social Settings. Your company name, postal address and contact show above the unsubscribe link in both formats. Blank by default.
+* Fix: the plain-text version of a newsletter now has a working unsubscribe link. Before, it only had the word "Unsubscribe". Campaigns you already scheduled are covered too.
+* Fix: auto-drafts made when you publish a post now end with an unsubscribe link, plus your company details if you filled them in.
+* Fix: if Copyright Text is blank, the footer shows the year and your site name. Before, it showed another site's name.
 
 = 1.9.2 =
 * Moved the "Tested up to" value out of the main plugin file. It now lives only in readme.txt, as WordPress.org requires. No feature changes.
@@ -299,6 +319,9 @@ Upload the file at sendy-companion/ses-quota.php (included with the plugin) into
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.10.0 =
+Adds a working unsubscribe link to plain-text emails and auto-drafts, and an optional Company Details box for the footer.
 
 = 1.9.2 =
 Housekeeping release with no feature changes.

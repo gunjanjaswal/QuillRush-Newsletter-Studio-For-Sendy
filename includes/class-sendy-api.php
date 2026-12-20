@@ -60,6 +60,8 @@ class QRNSS_Sendy_API
             $body['subject'] = $body['title'];
         }
 
+        $body = $this->ensure_unsubscribe_link($body);
+
         $endpoint = $this->installation_url . 'api/campaigns/create.php';
 
         $response = wp_remote_post($endpoint, array(
@@ -93,6 +95,42 @@ class QRNSS_Sendy_API
         } else {
             return new WP_Error('qrnss_sendy_error', $response_body);
         }
+    }
+
+    /**
+     * Make sure both versions of the email carry Sendy's [unsubscribe] tag.
+     *
+     * The plain text is made by stripping the HTML, which drops the link, and
+     * auto-drafts are plain post content with no footer. Every campaign goes
+     * through here, so scheduled and retried ones are covered too.
+     *
+     * @param array $body Campaign fields for the Sendy API.
+     * @return array
+     */
+    private function ensure_unsubscribe_link($body)
+    {
+        $label = __('Unsubscribe', 'quillrush-newsletter-studio-for-sendy');
+
+        if (false === strpos($body['html_text'], '[unsubscribe]') && false === strpos($body['html_text'], '<unsubscribe')) {
+            $company = trim((string) get_option('qrnss_footer_company_details', ''));
+            $footer  = '<div style="padding: 24px 20px; text-align: center; font-size: 12px; line-height: 1.6; color: #64748b;">';
+            if ('' !== $company) {
+                $footer .= '<p style="margin: 0 0 10px;">' . wp_kses_post(nl2br($company)) . '</p>';
+                $body['plain_text'] = rtrim($body['plain_text']) . "\n\n" . wp_strip_all_tags($company);
+            }
+            $footer .= '<a href="[unsubscribe]" style="color: #475569; text-decoration: underline;">' . esc_html($label) . '</a></div>';
+
+            $body_end = strripos($body['html_text'], '</body>');
+            $body['html_text'] = false === $body_end
+                ? $body['html_text'] . $footer
+                : substr_replace($body['html_text'], $footer, $body_end, 0);
+        }
+
+        if (false === strpos($body['plain_text'], '[unsubscribe]')) {
+            $body['plain_text'] = rtrim($body['plain_text']) . "\n\n" . $label . ': [unsubscribe]';
+        }
+
+        return $body;
     }
 
     /**
