@@ -390,6 +390,16 @@ jQuery(document).ready(function ($) {
         $('#qrnss-selected-list').html(html);
     }
 
+    // Outlook on Windows only honours padding on table cells, so every padded
+    // block is a one-cell table instead of a div.
+    function boxOpen(style) {
+        return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; border-collapse: separate;"><tr><td style="font-family: Arial, Helvetica, sans-serif; ${style}">`;
+    }
+    const boxClose = '</td></tr></table>';
+
+    // <!--qrnss:...--> markers become Outlook-only markup when the campaign is sent
+    // (see QRNSS_Sendy_API::expand_outlook_markers). Writing that markup here
+    // doesn't work: wp_kses escapes the tags inside HTML comments.
     function updatePreview() {
         let html = '';
         const settings = qrnss_ajax.settings || {};
@@ -421,7 +431,8 @@ jQuery(document).ready(function ($) {
             </style>
         </head>
         <body style="margin: 0; padding: 0; background-color: #f1f5f9;">
-        <div style="background-color: #f1f5f9; padding: 20px 0; font-family: 'Poppins', Arial, sans-serif;">
+        <div style="background-color: #f1f5f9; padding: 20px 0; font-family: Arial, Helvetica, sans-serif;">
+        <!--qrnss:head--><!--qrnss:wrap-->
         <div class="container" style="width: 100%; max-width: 680px; margin: 0 auto; background-color: #ffffff; border-radius: 18px; overflow: hidden;">
         `;
 
@@ -440,33 +451,33 @@ jQuery(document).ready(function ($) {
         if (selectedPosts.length > 0) {
             const heroPost = selectedPosts[0];
             html += `
-            <div style="padding: 26px 30px;">
-                <div style="background-color: #ffffff; border-radius: 12px; border: 1px solid #e5e7eb; text-align: center;">
-                    ${(currentBanner || heroPost.thumbnail) ? `<a href="${heroPost.link}" style="text-decoration:none;"><img src="${currentBanner || heroPost.thumbnail}" style="width: 100%; height: auto; display: block; border-top-left-radius: 12px; border-top-right-radius: 12px;" /></a>` : ''}
-                    <div style="padding: 22px;">
+            ${boxOpen('padding: 26px 30px;')}
+                ${boxOpen('background-color: #ffffff; border-radius: 12px; border: 1px solid #e5e7eb; text-align: center;')}
+                    ${(currentBanner || heroPost.thumbnail) ? `<a href="${heroPost.link}" style="text-decoration:none;"><img src="${currentBanner || heroPost.thumbnail}" width="618" style="width: 100%; height: auto; display: block; border-top-left-radius: 12px; border-top-right-radius: 12px;" /></a>` : ''}
+                    ${boxOpen('padding: 22px; text-align: center;')}
                         <h2 style="margin-top: 0; margin-bottom: ${settings.show_article_excerpt == '1' ? '12px' : '20px'}; color: #0f172a; text-align: center;">${heroPost.title}</h2>
                         ${settings.show_article_excerpt == '1' && heroPost.excerpt ? `<p style="color: #475569; font-size: 15px; line-height: 1.6; text-align: center; margin-top: 0; margin-bottom: 22px;">${heroPost.excerpt}</p>` : ''}
 
-                        <table border="0" cellpadding="0" cellspacing="0" style="margin: auto;">
+                        <table align="center" border="0" cellpadding="0" cellspacing="0" style="margin: auto;">
                             <tr>
                                 <td style="background: #0f172a; border-radius: 10px; padding: 12px 22px; text-align: center;">
-                                    <a href="${heroPost.link}" style="color: #ffffff !important; font-size: 14px; text-decoration: none; display: block; font-weight: 600;">Read More</a>
+                                    <a href="${heroPost.link}" style="color: #ffffff; font-size: 14px; text-decoration: none; display: block; font-weight: 600;">Read More</a>
                                 </td>
                             </tr>
                         </table>
-                    </div>
-                </div>
-            </div>
+                    ${boxClose}
+                ${boxClose}
+            ${boxClose}
             `;
         }
 
         // 4. Grid Section
         const gridPosts = selectedPosts.slice(1);
         if (gridPosts.length > 0) {
-            html += `<div style="padding: 0 30px;"><div style="font-size:0; text-align:center;">`;
+            html += `${boxOpen('padding: 0 30px;')}<div style="font-size:0; text-align:center;">`;
 
             for (let i = 0; i < gridPosts.length; i += 2) {
-                html += `<!--[if mso]><table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%"><tr><![endif]-->`;
+                html += '<!--qrnss:row-->';
 
                 // Column 1
                 html += renderGridItem(gridPosts[i]);
@@ -476,19 +487,19 @@ jQuery(document).ready(function ($) {
                     html += renderGridItem(gridPosts[i + 1]);
                 }
 
-                html += `<!--[if mso]></tr></table><![endif]-->`;
+                html += '<!--qrnss:row-end-->';
             }
-            html += `</div></div>`;
+            html += `</div>${boxClose}`;
         }
 
         // 5. Read More
         if (settings.more_articles_link) {
             html += `
            <div style="text-align: center; margin: 14px 0;">
-                <table border="0" cellpadding="0" cellspacing="0" style="margin: auto;">
+                <table align="center" border="0" cellpadding="0" cellspacing="0" style="margin: auto;">
                     <tr>
                         <td style="background: #0f172a; border-radius: 10px; padding: 12px 22px;">
-                            <a href="${settings.more_articles_link}" style="color: #ffffff !important; font-size: 14px; text-decoration: none; font-weight: 600;">Read More Articles</a>
+                            <a href="${settings.more_articles_link}" style="color: #ffffff; font-size: 14px; text-decoration: none; font-weight: 600;">Read More Articles</a>
                         </td>
                     </tr>
                 </table>
@@ -511,27 +522,27 @@ jQuery(document).ready(function ($) {
             const aboutBody    = settings.editorial_about_body || '';
             if (aboutHeading || aboutBody) {
                 html += `
-                 <div style="padding: 20px 30px; text-align: center; background-color: #f8fafc; border-top: 1px solid #e2e8f0;">
+                 ${boxOpen('padding: 20px 30px; text-align: center; background-color: #f8fafc; border-top: 1px solid #e2e8f0;')}
                      ${aboutHeading ? `<h3 style="margin:0 0 8px; color:#0f172a; font-size:16px; text-align:center;">${aboutHeading}</h3>` : ''}
                      <div style="font-size: 14px; color: #475569; line-height: 1.6; text-align:center;">
                          ${aboutBody}
                      </div>
-                 </div>`;
+                 ${boxClose}`;
             }
         } else if (settings.footer_custom_text) {
             html += `
-             <div style="padding: 20px 30px; text-align: center; background-color: #f8fafc; border-top: 1px solid #e2e8f0;">
+             ${boxOpen('padding: 20px 30px; text-align: center; background-color: #f8fafc; border-top: 1px solid #e2e8f0;')}
                  <div style="font-size: 14px; color: #475569; line-height: 1.6;">
                      ${settings.footer_custom_text}
                  </div>
-             </div>`;
+             ${boxClose}`;
         }
 
         const footerLogo = settings.footer_logo || '';
         const copyright = (settings.footer_copyright || '').replace(/{year}/g, new Date().getFullYear());
 
         html += `
-        <div style="background-color: #0f172a; padding: 32px 20px 40px; text-align: center; color: #cbd5e1; border-top: 1px solid #1e293b;">
+        ${boxOpen('background-color: #0f172a; padding: 32px 20px 40px; text-align: center; color: #cbd5e1; border-top: 1px solid #1e293b;')}
             ${footerLogo ? `<a href="${qrnss_ajax.site_url}" style="text-decoration:none;"><img src="${footerLogo}" width="110" style="width: 110px; margin-bottom: 20px;" /></a>` : ''}
             <div style="margin-bottom: 20px;">
                 ${settings.social_instagram ? `<a href="${settings.social_instagram}" style="display:inline-block; width:30px; height:30px; line-height:30px; border-radius:50%; background:#334155; color:#ffffff; text-align:center; text-decoration:none; font-family:Arial, sans-serif; font-size:13px; font-weight:bold; margin:0 4px;">IG</a>` : ''}
@@ -544,11 +555,12 @@ jQuery(document).ready(function ($) {
                 <p style="margin: 0; font-size: 12px; color: #64748b;">You're receiving this email because you are subscribed.</p>
                 ${settings.footer_company_details ? `<p style="margin: 12px 0 0; font-size: 12px; line-height: 1.6; color: #94a3b8;">${settings.footer_company_details}</p>` : ''}
                 <div style="margin-top: 15px;">
-                    <a href="[unsubscribe]" style="color: #ffffff !important; text-decoration: underline; font-size: 13px;">Unsubscribe</a>
+                    <a href="[unsubscribe]" style="color: #ffffff; text-decoration: underline; font-size: 13px;">Unsubscribe</a>
                 </div>
             </div>
+        ${boxClose}
         </div>
-        </div>
+        <!--qrnss:wrap-end-->
         </div>
         </body>
         </html>`;
@@ -564,12 +576,12 @@ jQuery(document).ready(function ($) {
         // Optional banner at the top of the card
         if (currentBanner) {
             html += `
-            <div style="padding: 26px 30px 0;">
-                <img src="${currentBanner}" style="width: 100%; height: auto; display: block; border-radius: 12px;" />
-            </div>`;
+            ${boxOpen('padding: 26px 30px 0;')}
+                <img src="${currentBanner}" width="620" style="width: 100%; height: auto; display: block; border-radius: 12px;" />
+            ${boxClose}`;
         }
 
-        html += `<div style="padding: 26px 30px; color: #0f172a; font-size: 15px; line-height: 1.7;">`;
+        html += boxOpen('padding: 26px 30px; color: #0f172a; font-size: 15px; line-height: 1.7;');
 
         // Greeting
         if (settings.editorial_greeting) {
@@ -587,20 +599,20 @@ jQuery(document).ready(function ($) {
                 ? `<div style="font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #64748b; margin-bottom: 10px; text-align:center;">${settings.editorial_hero_label}</div>`
                 : '';
             const heroImage = heroPost.thumbnail
-                ? `<a href="${heroPost.link}" style="text-decoration:none; display:block;"><img src="${heroPost.thumbnail}" alt="" style="width:100%; height:auto; display:block; border-radius:10px; margin-bottom:16px;" /></a>`
+                ? `<a href="${heroPost.link}" style="text-decoration:none; display:block;"><img src="${heroPost.thumbnail}" alt="" width="578" style="width:100%; height:auto; display:block; border-radius:10px; margin-bottom:16px;" /></a>`
                 : '';
             html += `
-            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:20px; margin-bottom:24px; text-align:center;">
+            <div style="margin-bottom:24px;">${boxOpen('background-color:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:20px; text-align:center; font-size:15px; line-height:1.7;')}
                 ${heroLabel}
                 ${heroImage}
                 <h2 style="margin:0 0 10px; color:#0f172a; font-size:20px; text-align:center;"><a href="${heroPost.link}" style="color:#0f172a; text-decoration:none;">${heroPost.title}</a></h2>
                 ${heroPost.excerpt ? `<p style="margin:0 0 16px; color:#475569; font-size:14px; text-align:center;">${heroPost.excerpt}</p>` : ''}
-                <table border="0" cellpadding="0" cellspacing="0" style="margin:auto;">
+                <table align="center" border="0" cellpadding="0" cellspacing="0" style="margin:auto;">
                     <tr><td style="background:#0f172a; border-radius:8px; padding:10px 22px; text-align:center;">
-                        <a href="${heroPost.link}" style="color:#ffffff !important; font-size:13px; text-decoration:none; display:block; font-weight:600;">Read More</a>
+                        <a href="${heroPost.link}" style="color:#ffffff; font-size:13px; text-decoration:none; display:block; font-weight:600;">Read More</a>
                     </td></tr>
                 </table>
-            </div>`;
+            ${boxClose}</div>`;
         }
 
         // "What else" / other stories — same 2-column grid as The Roundup
@@ -610,72 +622,72 @@ jQuery(document).ready(function ($) {
             }
             html += `<div style="font-size:0; text-align:center; margin-bottom:8px;">`;
             for (let i = 0; i < otherPosts.length; i += 2) {
-                html += `<!--[if mso]><table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%"><tr><![endif]-->`;
+                html += '<!--qrnss:row-->';
                 html += renderGridItem(otherPosts[i]);
                 if (i + 1 < otherPosts.length) {
                     html += renderGridItem(otherPosts[i + 1]);
                 }
-                html += `<!--[if mso]></tr></table><![endif]-->`;
+                html += '<!--qrnss:row-end-->';
             }
             html += `</div>`;
         }
 
         // Why this matters
         if (settings.editorial_why_heading || settings.editorial_why_body) {
-            html += `<div style="margin: 24px 0; padding: 18px 20px; background:#fef9c3; border-left:4px solid #eab308; border-radius:8px;">`;
+            html += `<div style="margin: 24px 0;">${boxOpen('padding: 18px 20px; background-color:#fef9c3; border-left:4px solid #eab308; border-radius:8px;')}`;
             if (settings.editorial_why_heading) {
                 html += `<h3 style="margin:0 0 8px; color:#713f12; font-size:16px;">${settings.editorial_why_heading}</h3>`;
             }
             if (settings.editorial_why_body) {
                 html += `<div style="color:#713f12; font-size:14px; line-height:1.6;">${settings.editorial_why_body}</div>`;
             }
-            html += `</div>`;
+            html += `${boxClose}</div>`;
         }
 
         // Collaboration / CTA
         if (settings.editorial_collab_heading || settings.editorial_collab_body) {
-            html += `<div style="margin: 24px 0; padding: 18px 20px; background:#ecfeff; border-left:4px solid #06b6d4; border-radius:8px;">`;
+            html += `<div style="margin: 24px 0;">${boxOpen('padding: 18px 20px; background-color:#ecfeff; border-left:4px solid #06b6d4; border-radius:8px;')}`;
             if (settings.editorial_collab_heading) {
                 html += `<h3 style="margin:0 0 8px; color:#155e75; font-size:16px;">${settings.editorial_collab_heading}</h3>`;
             }
             if (settings.editorial_collab_body) {
                 html += `<div style="color:#155e75; font-size:14px; line-height:1.6;">${settings.editorial_collab_body}</div>`;
             }
-            html += `</div>`;
+            html += `${boxClose}</div>`;
         }
 
         // (About Us is now rendered inside renderFooter() for the editorial format,
         //  in the same highlighted box that "Custom Footer Text" uses for The Roundup.)
 
-        html += `</div>`;
+        html += boxClose;
         return html;
     }
 
     function renderGridItem(post) {
         const settings = qrnss_ajax.settings || {};
         return `
-        <!--[if mso]><td valign="top" width="50%" style="padding:8px;"><![endif]-->
+        <!--qrnss:col-->
         <div class="qrnss-col" style="display:inline-block; width:100%; max-width:280px; vertical-align:top; box-sizing:border-box; padding:8px; font-size:14px;">
             <table class="qrnss-card-table" cellpadding="0" cellspacing="0" style="border:1px solid #e2e8f0; border-radius:12px; width: 100%; table-layout: fixed; background-color: #ffffff;">
                 <tbody>
                     <tr>
                         <td align="center" valign="middle" style="height: 180px; overflow: hidden; vertical-align: middle; padding: 0; background-color: #f1f5f9; border-top-left-radius:12px; border-top-right-radius:12px;">
                             ${post.thumbnail ?
-                `<a href="${post.link}" style="text-decoration:none; display:block;"><img alt="" src="${post.thumbnail}" width="280" style="display:block; width: 100%; height: 180px; object-fit: cover; margin: 0 auto; border-top-left-radius:12px; border-top-right-radius:12px;" /></a>`
+                `<a href="${post.link}" style="text-decoration:none; display:block;"><img class="qrnss-img" alt="" src="${post.thumbnail}" width="280" style="display:block; width: 100%; height: 180px; object-fit: cover; margin: 0 auto; border-top-left-radius:12px; border-top-right-radius:12px;" /></a>`
                 : `<div style="height: 180px; display: flex; align-items: center; justify-content: center; color: #94a3b8;">No Image</div>`
             }
                         </td>
                     </tr>
                     <tr>
-                        <td style="padding:12px; text-align:center; vertical-align: top;" valign="top">
+                        <td style="padding:12px; text-align:center; vertical-align: top; font-family: Arial, Helvetica, sans-serif;" valign="top">
                             <h3 style="font-size:15px; margin:0 0 ${settings.show_article_excerpt == '1' ? '6px' : '10px'}; color:#0f172a; line-height: 1.3; min-height: 40px;"><a href="${post.link}" style="color:#0f172a; text-decoration:none;">${post.title}</a></h3>
                             ${settings.show_article_excerpt == '1' && post.excerpt ? `<p style="font-size:12px; color:#475569; line-height:1.4; margin:0 0 10px;">${post.excerpt}</p>` : ''}
 
-                            <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="margin:auto;">
+                            <table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation" style="margin:auto;">
                                 <tbody>
                                     <tr>
                                         <td style="background:#0f172a; border-radius:6px; padding:8px 18px; text-align:center;">
-                                            <a href="${post.link}" style="color:#ffffff !important; font-size:13px; text-decoration:none; display:block; font-weight:600;">Read More</a>
+                                            <a href="${post.link}" style="color:#ffffff; font-size:13px; text-decoration:none; display:block; font-weight:600;">Read More</a>
                                         </td>
                                     </tr>
                                 </tbody>
@@ -685,7 +697,7 @@ jQuery(document).ready(function ($) {
                 </tbody>
             </table>
         </div>
-        <!--[if mso]></td><![endif]-->`;
+        <!--qrnss:col-end-->`;
     }
 
 

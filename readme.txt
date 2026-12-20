@@ -4,7 +4,7 @@ Tags: sendy, sendy-ses, amazon-ses, newsletter, email-marketing
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.10.1
+Stable tag: 1.10.2
 Donate link: https://ko-fi.com/gunjanjaswal
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -220,6 +220,10 @@ Upload the file at sendy-companion/ses-quota.php (included with the plugin) into
 
 == Changelog ==
 
+= 1.10.2 =
+* Fix: newsletters now lay out properly in Outlook on Windows. The email is 680px wide, story cards sit side by side, images keep their size, and spacing and white button text show up.
+* Fix: the template's Outlook-only code was being scrambled before sending. It's now added at the last step.
+
 = 1.10.1 =
 * Fix: newsletters no longer stretch across the whole window in Gmail on a computer. Both formats are now centred and at most 680px wide.
 * Fix: shortened excerpts ended with extra dots ("…..."). Now they end with one "…".
@@ -324,6 +328,9 @@ Upload the file at sendy-companion/ses-quota.php (included with the plugin) into
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.10.2 =
+Fixes the newsletter layout in Outlook on Windows.
 
 = 1.10.1 =
 Fixes newsletters stretching across the whole window in Gmail on a computer.

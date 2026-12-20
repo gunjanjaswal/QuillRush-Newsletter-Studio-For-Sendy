@@ -61,6 +61,7 @@ class QRNSS_Sendy_API
         }
 
         $body = $this->ensure_unsubscribe_link($body);
+        $body['html_text'] = self::expand_outlook_markers($body['html_text']);
 
         $endpoint = $this->installation_url . 'api/campaigns/create.php';
 
@@ -95,6 +96,37 @@ class QRNSS_Sendy_API
         } else {
             return new WP_Error('qrnss_sendy_error', $response_body);
         }
+    }
+
+    /**
+     * Swap the builder's <!--qrnss:...--> markers for Outlook-only markup.
+     *
+     * Outlook on Windows ignores max-width and inline-block, so it needs real
+     * tables for the 680px width and the two-column grid. This runs last because
+     * wp_kses escapes tags inside HTML comments. The markup is fixed, so nothing
+     * from the request ends up in it.
+     *
+     * @param string $html Email HTML.
+     * @return string
+     */
+    private static function expand_outlook_markers($html)
+    {
+        $markup = array(
+            'head'     => '<style>.qrnss-img { height: auto !important; }</style>',
+            'wrap'     => '<table role="presentation" align="center" width="680" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff"><tr><td>',
+            'wrap-end' => '</td></tr></table>',
+            'row'      => '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>',
+            'row-end'  => '</tr></table>',
+            'col'      => '<td valign="top" width="50%" style="padding: 8px;">',
+            'col-end'  => '</td>',
+        );
+
+        $replace = array();
+        foreach ($markup as $name => $tags) {
+            $replace['<!--qrnss:' . $name . '-->'] = '<!--[if mso]>' . $tags . '<![endif]-->';
+        }
+
+        return strtr($html, $replace);
     }
 
     /**
