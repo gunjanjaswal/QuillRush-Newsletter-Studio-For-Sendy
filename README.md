@@ -4,7 +4,7 @@
 
 ### Turn WordPress into a newsletter studio for Sendy + Amazon SES.
 
-[![Version](https://img.shields.io/badge/version-1.10.2-2563eb?style=for-the-badge)](https://wordpress.org/plugins/quillrush-newsletter-studio-for-sendy/)
+[![Version](https://img.shields.io/badge/version-1.10.3-2563eb?style=for-the-badge)](https://wordpress.org/plugins/quillrush-newsletter-studio-for-sendy/)
 [![WordPress](https://img.shields.io/badge/WordPress-5.8%E2%80%937.2-21759b?style=for-the-badge&logo=wordpress&logoColor=white)](https://wordpress.org)
 [![PHP](https://img.shields.io/badge/PHP-7.4%2B-777bb4?style=for-the-badge&logo=php&logoColor=white)](https://www.php.net)
 [![Sendy](https://img.shields.io/badge/Sendy-Compatible-22c55e?style=for-the-badge)](https://sendy.co)
@@ -446,6 +446,11 @@ Upload `sendy-companion/ses-quota.php` (included with the plugin) into your Send
 ---
 
 ## 📝 Changelog
+
+### 1.10.3
+
+- Security: the plugin now checks your Sendy server's SSL certificate before sending the API key.
+- Note: if your Sendy server uses a self-signed or expired certificate, sending will stop until the certificate is fixed. Developers can turn the check off with `add_filter( 'qrnss_ssl_verify', '__return_false' );`
 
 ### 1.10.2
 - **Fix:** newsletters now lay out properly in Outlook on Windows. The email is 680px wide, story cards sit side by side, images keep their size, and spacing and white button text show up.

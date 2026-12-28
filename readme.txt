@@ -4,7 +4,7 @@ Tags: sendy, sendy-ses, amazon-ses, newsletter, email-marketing
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.10.2
+Stable tag: 1.10.3
 Donate link: https://ko-fi.com/gunjanjaswal
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -220,6 +220,10 @@ Upload the file at sendy-companion/ses-quota.php (included with the plugin) into
 
 == Changelog ==
 
+= 1.10.3 =
+* Security: the plugin now checks your Sendy server's SSL certificate before sending the API key.
+* Note: if your Sendy server uses a self-signed or expired certificate, sending will stop until the certificate is fixed. Developers can turn the check off with `add_filter( 'qrnss_ssl_verify', '__return_false' );`
+
 = 1.10.2 =
 * Fix: newsletters now lay out properly in Outlook on Windows. The email is 680px wide, story cards sit side by side, images keep their size, and spacing and white button text show up.
 * Fix: the template's Outlook-only code was being scrambled before sending. It's now added at the last step.
@@ -328,6 +332,9 @@ Upload the file at sendy-companion/ses-quota.php (included with the plugin) into
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.10.3 =
+Checks your Sendy server's SSL certificate. If yours is self-signed or expired, fix it before updating or sending will stop.
 
 = 1.10.2 =
 Fixes the newsletter layout in Outlook on Windows.
