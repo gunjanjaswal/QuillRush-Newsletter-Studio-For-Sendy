@@ -68,7 +68,7 @@ class QRNSS_Sendy_API
         $response = wp_remote_post($endpoint, array(
             'body' => $body,
             'timeout' => 60, // Increased timeout
-            'sslverify' => false, // Prevent SSL handshake issues
+            'sslverify' => apply_filters('qrnss_ssl_verify', true),
         ));
 
         if (is_wp_error($response)) {
@@ -199,7 +199,7 @@ class QRNSS_Sendy_API
         $response = wp_remote_post($this->installation_url . 'api/ses-quota.php', array(
             'body'      => array('api_key' => $this->api_key),
             'timeout'   => 15,
-            'sslverify' => false,
+            'sslverify' => apply_filters('qrnss_ssl_verify', true),
         ));
 
         if (is_wp_error($response) || 200 !== (int) wp_remote_retrieve_response_code($response)) {
@@ -245,7 +245,7 @@ class QRNSS_Sendy_API
                 'include_hidden' => 'no',
             ),
             'timeout'   => 20,
-            'sslverify' => false,
+            'sslverify' => apply_filters('qrnss_ssl_verify', true),
         ));
 
         if (is_wp_error($response)) {
@@ -292,7 +292,7 @@ class QRNSS_Sendy_API
                 'list_id' => $list_id,
             ),
             'timeout'   => 15,
-            'sslverify' => false,
+            'sslverify' => apply_filters('qrnss_ssl_verify', true),
         ));
 
         if (is_wp_error($response)) {
@@ -322,7 +322,7 @@ class QRNSS_Sendy_API
         $response = wp_remote_post($endpoint, array(
             'body' => $body,
             'timeout' => 20,
-            'sslverify' => false,
+            'sslverify' => apply_filters('qrnss_ssl_verify', true),
         ));
 
         if (is_wp_error($response)) {
@@ -351,7 +351,7 @@ class QRNSS_Sendy_API
         wp_remote_get($cron_url, array(
             'blocking' => false,
             'timeout' => 0.01,
-            'sslverify' => apply_filters('qrnss_cron_ssl_verify', false),
+            'sslverify' => apply_filters('qrnss_cron_ssl_verify', apply_filters('qrnss_ssl_verify', true)),
         ));
     }
 }
